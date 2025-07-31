@@ -473,6 +473,14 @@ interfaces:
             doc: Check `motor.error` for more details.
           UNKNOWN_POSITION:
             doc: There isn't a valid position estimate available.
+          CROSS_AXIS_SAFETY:
+            brief: Cross-axis safety error propagation triggered
+            doc: |
+              This error is set when cross-axis error propagation is enabled and 
+              another axis on the same ODrive encountered an error. This safety 
+              feature ensures that all axes stop when any axis fails, which is 
+              important for CNC and other applications where partial operation 
+              could be dangerous.
       step_dir_active: readonly bool
       last_drv_fault: readonly uint32
       steps: 

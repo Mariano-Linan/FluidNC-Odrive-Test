@@ -248,6 +248,36 @@ void ODrive::clear_errors() {
     }
 }
 
+void ODrive::check_cross_axis_errors() {
+    if (!config_.enable_cross_axis_error_propagation) {
+        return;
+    }
+    
+    // Check if any axis has an error
+    bool any_axis_has_error = false;
+    for (const auto& axis : axes) {
+        if (axis.error_ != Axis::ERROR_NONE ||
+            axis.motor_.error_ != Motor::ERROR_NONE ||
+            axis.controller_.error_ != Controller::ERROR_NONE ||
+            axis.sensorless_estimator_.error_ != SensorlessEstimator::ERROR_NONE ||
+            axis.encoder_.error_ != Encoder::ERROR_NONE) {
+            any_axis_has_error = true;
+            break;
+        }
+    }
+    
+    // If any axis has an error, propagate a safety error to all other axes
+    if (any_axis_has_error) {
+        for (auto& axis : axes) {
+            // Only set the error if the axis doesn't already have this specific error
+            // This prevents infinite loops and preserves the original error information
+            if (!(axis.error_ & Axis::ERROR_CROSS_AXIS_SAFETY)) {
+                axis.error_ |= Axis::ERROR_CROSS_AXIS_SAFETY;
+            }
+        }
+    }
+}
+
 extern "C" {
 
 void vApplicationStackOverflowHook(xTaskHandle *pxTask, signed portCHAR *pcTaskName) {
@@ -419,6 +449,9 @@ void ODrive::control_loop_cb(uint32_t timestamp) {
                 axis.motor_.disarm();
             }
         }
+        
+        // Check for cross-axis error propagation after all individual axis checks
+        check_cross_axis_errors();
     }
 
     for (auto& axis: axes) {

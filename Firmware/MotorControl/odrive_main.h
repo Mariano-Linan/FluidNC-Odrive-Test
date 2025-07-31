@@ -110,6 +110,10 @@ struct BoardConfig_t {
     float dc_max_positive_current = INFINITY; // Max current [A] the power supply can source
     float dc_max_negative_current = -0.01f; // Max current [A] the power supply can sink. You most likely want a non-positive value here. Set to -INFINITY to disable.
     uint32_t error_gpio_pin = DEFAULT_ERROR_PIN;
+    
+    // Safety feature: if enabled, when one axis encounters an error, all axes will be put into error state
+    // This is useful for CNC applications where having only one axis operational can be dangerous
+    bool enable_cross_axis_error_propagation = false;
     PWMMapping_t pwm_mappings[4];
     PWMMapping_t analog_mappings[GPIO_COUNT];
 };
@@ -176,6 +180,7 @@ public:
     void enter_dfu_mode() override;
     bool any_error();
     void clear_errors() override;
+    void check_cross_axis_errors();
 
     float get_adc_voltage(uint32_t gpio) override {
         return ::get_adc_voltage(get_gpio(gpio));

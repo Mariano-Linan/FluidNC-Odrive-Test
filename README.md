@@ -17,6 +17,10 @@ Please refer to the [Developer Guide](https://docs.odriverobotics.com/v/latest/d
  * **tools**: Python library & tools
  * **docs**: Documentation
 
+### Safety Features
+
+ * **Cross-Axis Error Propagation**: When enabled, if one axis encounters an error, all axes on the same ODrive will be put into error state. This is particularly important for CNC applications where partial operation could be dangerous. See [CROSS_AXIS_SAFETY.md](CROSS_AXIS_SAFETY.md) for details.
+
 ### Other Resources
 
  * [Main Website](https://www.odriverobotics.com/)

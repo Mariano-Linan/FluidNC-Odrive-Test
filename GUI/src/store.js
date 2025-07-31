@@ -52,7 +52,8 @@ export default new Vuex.Store({
             if (state.firstConn == false) {
                 // first time we're getting odrive data, add correct config page
                 let TuningDash;
-                if (state.odrives.odrive0.fw_version_minor.val == "5") {
+                // Use new tuning dashboard for version 0.5.x and newer
+                if (parseInt(state.odrives.odrive0.fw_version_minor.val) >= 5) {
                     TuningDash = TuningDashNew;
                 }
                 else if (state.odrives.odrive0.fw_version_minor.val == "4") {
