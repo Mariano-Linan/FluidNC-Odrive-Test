@@ -410,6 +410,14 @@ interfaces:
 
       error_gpio_pin: {type: uint32}
 
+      enable_cross_axis_error_propagation:
+        type: bool
+        brief: Enable cross-axis error propagation for safety.
+        doc: |
+          If enabled, when one axis encounters an error, all axes will be put into error state.
+          This is useful for CNC applications where having only one axis operational can be dangerous.
+          When triggered, all axes will receive the ERROR_CROSS_AXIS_SAFETY error flag.
+
       gpio3_analog_mapping: {type: Endpoint, c_name: 'analog_mappings[3]', doc: Make sure the corresponding GPIO is in `GPIO_MODE_ANALOG_IN`.}
       gpio4_analog_mapping: {type: Endpoint, c_name: 'analog_mappings[4]', doc: Make sure the corresponding GPIO is in `GPIO_MODE_ANALOG_IN`.}
 
@@ -486,6 +494,7 @@ interfaces:
       steps: 
         type: readonly int64
         brief: The current commanded position, in steps, while in `step_dir` mode
+
       current_state: 
         type: readonly AxisState
         brief: The current state of the axis
