@@ -468,7 +468,26 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi) {
 
 void TIM5_IRQHandler(void) {
     COUNT_IRQ(TIM5_IRQn);
+    
+    // Handle PWM input capture (existing functionality)
     pwm0_input.on_capture();
+    
+    // Handle step/dir input capture filtering
+    // Check Channel 1 (GPIO1 - Step Axis 0)
+    if (__HAL_TIM_GET_FLAG(&htim5, TIM_FLAG_CC1) && 
+        __HAL_TIM_GET_IT_SOURCE(&htim5, TIM_IT_CC1)) {
+        __HAL_TIM_CLEAR_IT(&htim5, TIM_IT_CC1);
+        // Call filtered step callback for axis 0
+        axes[0].step_cb_filtered();
+    }
+    
+    // Check Channel 3 (GPIO3 - Step Axis 1)
+    if (__HAL_TIM_GET_FLAG(&htim5, TIM_FLAG_CC3) && 
+        __HAL_TIM_GET_IT_SOURCE(&htim5, TIM_IT_CC3)) {
+        __HAL_TIM_CLEAR_IT(&htim5, TIM_IT_CC3);
+        // Call filtered step callback for axis 1
+        axes[1].step_cb_filtered();
+    }
 }
 
 volatile uint32_t timestamp_ = 0;

@@ -80,6 +80,9 @@ public:
                                          //<! This is ignored if enable_step_dir is false.
                                          //<! This setting only takes effect on a state transition
                                          //<! into idle or out of closed loop control.
+        bool step_dir_use_filter = false; //<! Use hardware input capture filter for step/dir
+                                          //<! Only works with GPIO1-4 (PA0-PA3) using TIM5
+                                          //<! Provides ICxF=1001 filter (fDTS/8, N=8) for ~762ns glitch immunity
 
         bool enable_sensorless_mode = false;
 
@@ -139,8 +142,13 @@ public:
     bool wait_for_control_iteration();
 
     void step_cb();
+    void step_cb_filtered();  // Hardware filtered step callback
     void set_step_dir_active(bool enable);
     void decode_step_dir_pins();
+    bool setup_step_dir_filter();  // Setup hardware filtering
+    
+    // Static wrapper for hardware filtered callback
+    static void step_cb_filtered_wrapper(uint8_t axis_num, bool direction);
 
     bool do_checks(uint32_t timestamp);
 
@@ -198,6 +206,11 @@ public:
     // updated from config in constructor, and on protocol hook
     Stm32Gpio step_gpio_;
     Stm32Gpio dir_gpio_;
+    
+    // Hardware filtering support
+    bool step_dir_filter_enabled_ = false;
+    uint8_t step_timer_channel_ = 0;  // TIM5 channel for step (1 or 3)
+    uint8_t dir_timer_channel_ = 0;   // TIM5 channel for dir (2 or 4)
 
     AxisState requested_state_ = AXIS_STATE_STARTUP_SEQUENCE;
     std::array<AxisState, 10> task_chain_ = { AXIS_STATE_UNDEFINED };

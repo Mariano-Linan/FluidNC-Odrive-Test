@@ -529,6 +529,13 @@ interfaces:
               This is ignored if enable_step_dir is false.
               This setting only takes effect on a state transition
               into idle or out of closed loop control.
+          step_dir_use_filter:
+            type: bool
+            doc: |
+              Use hardware input capture filter for step/dir signals.
+              Only works with GPIO1-4 (PA0-PA3) using TIM5.
+              Provides ICxF=1001 filter (fDTS/8, N=8) for ~762ns glitch immunity.
+              Requires step_gpio_pin to be 1 or 3, and dir_gpio_pin to be 2 or 4.
           enable_sensorless_mode: bool
           watchdog_timeout:
             type: float32
