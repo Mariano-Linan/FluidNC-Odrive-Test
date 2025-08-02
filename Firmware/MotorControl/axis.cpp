@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <functional>
 #include "gpio.h"
-#include "tim.h"
 
 #include "odrive_main.h"
 #include "utils.hpp"
@@ -122,125 +121,27 @@ void Axis::step_cb() {
     }
 }
 
-// Hardware filtered step callback
-void Axis::step_cb_filtered() {
-    if (step_dir_active_) {
-        // Read direction directly from GPIO (dir signal doesn't need filtering)
-        bool direction = dir_gpio_.read();
-        direction ? ++steps_ : --steps_;
-        controller_.input_pos_updated();
-    }
-}
-
-// Static wrapper for hardware filtered callback
-void Axis::step_cb_filtered_wrapper(uint8_t axis_num, bool direction) {
-    if (axis_num < AXIS_COUNT) {
-        Axis& axis = axes[axis_num];
-        if (axis.step_dir_active_) {
-            direction ? ++axis.steps_ : --axis.steps_;
-            axis.controller_.input_pos_updated();
-        }
-    }
-}
-
 void Axis::decode_step_dir_pins() {
     step_gpio_ = get_gpio(config_.step_gpio_pin);
     dir_gpio_ = get_gpio(config_.dir_gpio_pin);
-    
-    // Reset filter configuration
-    step_dir_filter_enabled_ = false;
-    step_timer_channel_ = 0;
-    dir_timer_channel_ = 0;
-    
-    // Check if hardware filtering can be used
-    if (config_.step_dir_use_filter) {
-        setup_step_dir_filter();
-    }
-}
-
-bool Axis::setup_step_dir_filter() {
-    // Hardware filtering only works with GPIO1-4 (PA0-PA3) using TIM5
-    // GPIO1 (PA0) -> TIM5_CH1, GPIO2 (PA1) -> TIM5_CH2
-    // GPIO3 (PA2) -> TIM5_CH3, GPIO4 (PA3) -> TIM5_CH4
-    
-    uint8_t step_channel = 0;
-    uint8_t dir_channel = 0;
-    
-    // Map GPIO pins to TIM5 channels
-    switch (config_.step_gpio_pin) {
-        case 1: step_channel = 1; break; // GPIO1 -> TIM5_CH1
-        case 3: step_channel = 3; break; // GPIO3 -> TIM5_CH3
-        default: return false; // Unsupported GPIO for step
-    }
-    
-    switch (config_.dir_gpio_pin) {
-        case 2: dir_channel = 2; break; // GPIO2 -> TIM5_CH2
-        case 4: dir_channel = 4; break; // GPIO4 -> TIM5_CH4
-        default: return false; // Unsupported GPIO for dir
-    }
-    
-    // Verify valid step/dir combinations
-    if ((step_channel == 1 && dir_channel == 2) ||  // Axis 0: GPIO1/GPIO2
-        (step_channel == 3 && dir_channel == 4)) {  // Axis 1: GPIO3/GPIO4
-        
-        step_timer_channel_ = step_channel;
-        dir_timer_channel_ = dir_channel;
-        step_dir_filter_enabled_ = true;
-        
-        // Configure TIM5 filter for step channel (ICxF = 1001)
-        uint32_t filter_value = 9; // 1001 = fDTS/8, N=8
-        
-        if (step_channel == 1) {
-            // Configure CH1 filter
-            htim5.Instance->CCMR1 &= ~TIM_CCMR1_IC1F_Msk;
-            htim5.Instance->CCMR1 |= (filter_value << TIM_CCMR1_IC1F_Pos);
-        } else if (step_channel == 3) {
-            // Configure CH3 filter
-            htim5.Instance->CCMR2 &= ~TIM_CCMR2_IC3F_Msk;
-            htim5.Instance->CCMR2 |= (filter_value << TIM_CCMR2_IC3F_Pos);
-        }
-        
-        return true;
-    }
-    
-    return false;
 }
 
 // @brief (de)activates step/dir input
 void Axis::set_step_dir_active(bool active) {
     if (active) {
-        if (step_dir_filter_enabled_) {
-            // Use hardware filtering with TIM5 Input Capture
-            // Enable interrupt for the step channel
-            if (step_timer_channel_ == 1) {
-                __HAL_TIM_ENABLE_IT(&htim5, TIM_IT_CC1);
-            } else if (step_timer_channel_ == 3) {
-                __HAL_TIM_ENABLE_IT(&htim5, TIM_IT_CC3);
-            }
-        } else {
-            // Use traditional EXTI interrupts
-            if (!step_gpio_.subscribe(true, false, step_cb_wrapper, this)) {
-                odrv.misconfigured_ = true;
-            }
+        // Subscribe to rising edges of the step GPIO
+        if (!step_gpio_.subscribe(true, false, step_cb_wrapper, this)) {
+            odrv.misconfigured_ = true;
         }
 
         step_dir_active_ = true;
     } else {
         step_dir_active_ = false;
 
-        if (step_dir_filter_enabled_) {
-            // Disable timer interrupt for the step channel
-            if (step_timer_channel_ == 1) {
-                __HAL_TIM_DISABLE_IT(&htim5, TIM_IT_CC1);
-            } else if (step_timer_channel_ == 3) {
-                __HAL_TIM_DISABLE_IT(&htim5, TIM_IT_CC3);
-            }
-        } else {
-            // Unsubscribe from step GPIO
-            // TODO: if we change the GPIO while the subscription is active and then
-            // unsubscribe then the unsubscribe is for the wrong pin.
-            step_gpio_.unsubscribe();
-        }
+        // Unsubscribe from step GPIO
+        // TODO: if we change the GPIO while the subscription is active and then
+        // unsubscribe then the unsubscribe is for the wrong pin.
+        step_gpio_.unsubscribe();
     }
 }
 
