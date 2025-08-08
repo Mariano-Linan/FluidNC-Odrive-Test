@@ -128,19 +128,27 @@ void Axis::decode_step_dir_pins() {
 
 // @brief (de)activates step/dir input
 void Axis::set_step_dir_active(bool active) {
+    // Determine if we should route step via TIM5 input capture filtering.
+    const bool timer_filter_supported = (config_.step_gpio_pin == 1) || (config_.step_gpio_pin == 3);
+    const bool use_timer_filter = config_.step_dir_use_timer_filter && timer_filter_supported;
+
     if (active) {
-        // Subscribe to rising edges of the step GPIO
-        if (!step_gpio_.subscribe(true, false, step_cb_wrapper, this)) {
-            odrv.misconfigured_ = true;
-        }
-
+        // Enable step/dir processing
         step_dir_active_ = true;
-    } else {
-        step_dir_active_ = false;
 
-        // Unsubscribe from step GPIO
-        // TODO: if we change the GPIO while the subscription is active and then
-        // unsubscribe then the unsubscribe is for the wrong pin.
+        if (use_timer_filter) {
+            // Ensure EXTI is NOT subscribed to avoid double counting.
+            step_gpio_.unsubscribe();
+            // TIM5 capture ISR will call step_cb() on filtered rising edges.
+        } else {
+            // Fallback to EXTI on rising edges
+            if (!step_gpio_.subscribe(true, false, step_cb_wrapper, this)) {
+                odrv.misconfigured_ = true;
+            }
+        }
+    } else {
+        // Disable step/dir processing and any EXTI subscription
+        step_dir_active_ = false;
         step_gpio_.unsubscribe();
     }
 }

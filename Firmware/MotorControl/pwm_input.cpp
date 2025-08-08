@@ -4,6 +4,7 @@
 
 void PwmInput::init() {
     TIM_IC_InitTypeDef sConfigIC;
+    // Default to both edges; may be overridden per-channel below
     sConfigIC.ICPolarity = TIM_INPUTCHANNELPOLARITY_BOTHEDGE;
     sConfigIC.ICSelection = TIM_ICSELECTION_DIRECTTI;
     sConfigIC.ICPrescaler = TIM_ICPSC_DIV1;
@@ -12,8 +13,30 @@ void PwmInput::init() {
     uint32_t channels[] = {TIM_CHANNEL_1, TIM_CHANNEL_2, TIM_CHANNEL_3, TIM_CHANNEL_4};
 
     for (size_t i = 0; i < 4; ++i) {
-        if (!fibre::is_endpoint_ref_valid(odrv.config_.pwm_mappings[i].endpoint))
+        // Enable channel either if it's used for PWM mapping OR if an axis
+        // intends to use this TIM5 channel for step filtering (based on step pin).
+        bool pwm_mapped = fibre::is_endpoint_ref_valid(odrv.config_.pwm_mappings[i].endpoint);
+        bool enable_channel = pwm_mapped;
+        // Map channel index [0..3] to GPIO number via gpios_[i]
+        uint16_t gpio_num = gpios_[i];
+        // Axis 0
+        Axis& ax0 = odrv.get_axis(0);
+        bool used_by_ax0 = ax0.config_.step_dir_use_timer_filter && ax0.config_.step_gpio_pin == gpio_num;
+        enable_channel = enable_channel || used_by_ax0;
+        // Axis 1
+        Axis& ax1 = odrv.get_axis(1);
+        bool used_by_ax1 = ax1.config_.step_dir_use_timer_filter && ax1.config_.step_gpio_pin == gpio_num;
+        enable_channel = enable_channel || used_by_ax1;
+
+        if (!enable_channel)
             continue;
+
+        // If the channel is only used for step filtering (no PWM mapping),
+        // we only need rising edges. This reduces IRQ rate by 2x and ISR load.
+        bool step_filtered_only = (!pwm_mapped) && (used_by_ax0 || used_by_ax1);
+        sConfigIC.ICPolarity = step_filtered_only ? TIM_INPUTCHANNELPOLARITY_RISING
+                                                  : TIM_INPUTCHANNELPOLARITY_BOTHEDGE;
+
         HAL_TIM_IC_ConfigChannel(htim_, &sConfigIC, channels[i]);
         HAL_TIM_IC_Start_IT(htim_, channels[i]);
     }
@@ -60,7 +83,26 @@ void PwmInput::on_capture(int channel, uint32_t timestamp) {
         return;
     bool current_pin_state = gpio.read();
 
+    // Determine if this channel is used for PWM mapping (RC input) to decide
+    // whether we should run handle_pulse on falling edges.
+    bool pwm_mapped = fibre::is_endpoint_ref_valid(odrv.config_.pwm_mappings[channel].endpoint);
+
+    // On filtered rising edge, trigger step callback for any axis that
+    // is configured to use this GPIO as step with timer filtering enabled.
     if (last_sample_valid[channel]
+        && (last_pin_state[channel] == false)
+        && (current_pin_state == true)) {
+        Axis& ax0 = odrv.get_axis(0);
+        if (ax0.config_.step_dir_use_timer_filter && ax0.config_.step_gpio_pin == gpios_[channel]) {
+            ax0.step_cb();
+        }
+        Axis& ax1 = odrv.get_axis(1);
+        if (ax1.config_.step_dir_use_timer_filter && ax1.config_.step_gpio_pin == gpios_[channel]) {
+            ax1.step_cb();
+        }
+    }
+
+    if (pwm_mapped && last_sample_valid[channel]
         && (last_pin_state[channel] != PWM_INVERT_INPUT)
         && (current_pin_state == PWM_INVERT_INPUT)) {
         handle_pulse(channel, timestamp - last_timestamp[channel]);

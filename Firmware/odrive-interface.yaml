@@ -530,7 +530,11 @@ interfaces:
             type: bool
             doc: |
               Enable step/dir input after calibration.
-              Make sure to set the corresponding GPIO's mode to `GPIO_MODE_DIGITAL`.
+              For standard EXTI-based step detection, set the step and dir GPIOs to `GPIO_MODE_DIGITAL`
+              (recommended: pull-down on the step pin).
+              If `config.step_dir_use_timer_filter` is `True` and the selected step pin supports TIM5
+              (GPIO1..4 on ODrive v3.5), set the step pin's mode to `GPIO_MODE_PWM` instead; the dir pin
+              remains `GPIO_MODE_DIGITAL`.
           step_dir_always_on:
             type: bool
             doc: |
@@ -545,6 +549,13 @@ interfaces:
           enable_watchdog: bool
           step_gpio_pin: {type: uint16, c_setter: 'set_step_gpio_pin'}
           dir_gpio_pin: {type: uint16, c_setter: 'set_dir_gpio_pin'}
+          step_dir_use_timer_filter:
+            type: bool
+            doc: |
+              If True and the selected step pin supports TIM5 input capture (GPIO1..4 on ODrive v3.5),
+              use hardware timer input capture filtering for step pulses. This improves noise immunity
+              and timing. Requires the step GPIO to be configured in `GPIO_MODE_PWM`. If disabled or
+              unsupported on the selected pin, the firmware falls back to EXTI rising-edge detection.
           calibration_lockin: # TODO: this is a subset of lockin state
             c_is_class: False
             attributes:

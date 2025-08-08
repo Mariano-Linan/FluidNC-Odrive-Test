@@ -80,6 +80,7 @@ public:
                                          //<! This is ignored if enable_step_dir is false.
                                          //<! This setting only takes effect on a state transition
                                          //<! into idle or out of closed loop control.
+        bool step_dir_use_timer_filter = false; //<! If true and step pin is on GPIO1..4, use TIM5 input capture filtering for step pulses
 
         bool enable_sensorless_mode = false;
 
