@@ -34,6 +34,13 @@ void PwmInput::init() {
         // If the channel is only used for step filtering (no PWM mapping),
         // we only need rising edges. This reduces IRQ rate by 2x and ISR load.
         bool step_filtered_only = (!pwm_mapped) && (used_by_ax0 || used_by_ax1);
+        // Cache per-channel configuration for ISR fast path
+        ch_is_pwm_mapped_[i] = pwm_mapped;
+        ch_step_axis_mask_[i] = (used_by_ax0 ? 0x1 : 0) | (used_by_ax1 ? 0x2 : 0);
+        ch_is_step_only_[i] = step_filtered_only;
+        // Cache GPIO for ISR
+        ch_gpio_[i] = get_gpio(gpios_[i]);
+
         sConfigIC.ICPolarity = step_filtered_only ? TIM_INPUTCHANNELPOLARITY_RISING
                                                   : TIM_INPUTCHANNELPOLARITY_BOTHEDGE;
 
@@ -78,31 +85,37 @@ void PwmInput::on_capture(int channel, uint32_t timestamp) {
 
     if (channel >= 4)
         return;
-    Stm32Gpio gpio = get_gpio(gpios_[channel]);
+    // Fast path: STEP-only channel configured as rising-edge capture
+    if (ch_is_step_only_[channel]) {
+        if (ch_step_axis_mask_[channel] & 0x1) {
+            odrv.get_axis(0).step_cb();
+        }
+        if (ch_step_axis_mask_[channel] & 0x2) {
+            odrv.get_axis(1).step_cb();
+        }
+        return;
+    }
+
+    // General path: possibly both-edge capture (RC mapping present)
+    Stm32Gpio gpio = ch_gpio_[channel];
     if (!gpio)
         return;
     bool current_pin_state = gpio.read();
-
-    // Determine if this channel is used for PWM mapping (RC input) to decide
-    // whether we should run handle_pulse on falling edges.
-    bool pwm_mapped = fibre::is_endpoint_ref_valid(odrv.config_.pwm_mappings[channel].endpoint);
 
     // On filtered rising edge, trigger step callback for any axis that
     // is configured to use this GPIO as step with timer filtering enabled.
     if (last_sample_valid[channel]
         && (last_pin_state[channel] == false)
         && (current_pin_state == true)) {
-        Axis& ax0 = odrv.get_axis(0);
-        if (ax0.config_.step_dir_use_timer_filter && ax0.config_.step_gpio_pin == gpios_[channel]) {
-            ax0.step_cb();
+        if (ch_step_axis_mask_[channel] & 0x1) {
+            odrv.get_axis(0).step_cb();
         }
-        Axis& ax1 = odrv.get_axis(1);
-        if (ax1.config_.step_dir_use_timer_filter && ax1.config_.step_gpio_pin == gpios_[channel]) {
-            ax1.step_cb();
+        if (ch_step_axis_mask_[channel] & 0x2) {
+            odrv.get_axis(1).step_cb();
         }
     }
 
-    if (pwm_mapped && last_sample_valid[channel]
+    if (ch_is_pwm_mapped_[channel] && last_sample_valid[channel]
         && (last_pin_state[channel] != PWM_INVERT_INPUT)
         && (current_pin_state == PWM_INVERT_INPUT)) {
         handle_pulse(channel, timestamp - last_timestamp[channel]);
@@ -114,19 +127,20 @@ void PwmInput::on_capture(int channel, uint32_t timestamp) {
 }
 
 void PwmInput::on_capture() {
-    if(__HAL_TIM_GET_FLAG(htim_, TIM_FLAG_CC1)) {
+    uint32_t sr = htim_->Instance->SR;
+    if (sr & TIM_SR_CC1IF) {
         __HAL_TIM_CLEAR_IT(htim_, TIM_IT_CC1);
         on_capture(0, htim_->Instance->CCR1);
     }
-    if(__HAL_TIM_GET_FLAG(htim_, TIM_FLAG_CC2)) {
+    if (sr & TIM_SR_CC2IF) {
         __HAL_TIM_CLEAR_IT(htim_, TIM_IT_CC2);
         on_capture(1, htim_->Instance->CCR2);
     }
-    if(__HAL_TIM_GET_FLAG(htim_, TIM_FLAG_CC3)) {
+    if (sr & TIM_SR_CC3IF) {
         __HAL_TIM_CLEAR_IT(htim_, TIM_IT_CC3);
         on_capture(2, htim_->Instance->CCR3);
     }
-    if(__HAL_TIM_GET_FLAG(htim_, TIM_FLAG_CC4)) {
+    if (sr & TIM_SR_CC4IF) {
         __HAL_TIM_CLEAR_IT(htim_, TIM_IT_CC4);
         on_capture(3, htim_->Instance->CCR4);
     }
