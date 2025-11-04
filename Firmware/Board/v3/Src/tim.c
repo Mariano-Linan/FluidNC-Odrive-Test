@@ -267,7 +267,7 @@ void MX_TIM5_Init(void)
   htim5.Init.Prescaler = 0;
   htim5.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim5.Init.Period = 0xFFFFFFFF;
-  htim5.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  htim5.Init.ClockDivision = TIM_CLOCKDIVISION_DIV2;
   if (HAL_TIM_IC_Init(&htim5) != HAL_OK)
   {
     _Error_Handler(__FILE__, __LINE__);
