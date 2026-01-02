@@ -1,0 +1,881 @@
+% Plantilla de Tesis/Proyecto - Router CNC inteligente de bajo coste
+% Compilador recomendado: pdflatex o lualatex
+\documentclass[12pt,letterpaper,oneside]{report}
+
+% Idioma y codificación
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% Márgenes y formato
+\usepackage[letterpaper,top=2.5cm,bottom=2.5cm,left=3cm,right=3cm,marginparwidth=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{microtype}
+
+% Enlaces y referencias
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{bookmark}
+
+% Figuras, tablas y utilidades
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{siunitx}
+\sisetup{locale = ES, per-mode=symbol, detect-weight=true, detect-family=true}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{enumitem}
+% Configuración global de listas para consistencia tipográfica
+\setlist{itemsep=0.25em, topsep=0.25em}
+\setlist[enumerate]{leftmargin=*, label=\arabic*.}
+\usepackage{pdfpages}
+\usepackage{glossaries}
+\makeglossaries
+
+% Bibliografía (BibTeX)
+\usepackage{natbib}
+\bibliographystyle{apalike}
+
+% Paquete para código con mejor formato
+\usepackage{listings}
+% Garantizar restauración de fuente tras bloques de código
+\usepackage{etoolbox}
+\AfterEndEnvironment{lstlisting}{\par\normalfont\normalsize}
+
+% Configuración de listings para mejor apariencia
+\lstset{
+    basicstyle=\footnotesize\ttfamily,
+    backgroundcolor=\color{gray!5},
+    frame=none,
+    breaklines=true,
+    breakatwhitespace=true,
+    columns=flexible,
+    keepspaces=true,
+    showstringspaces=false,
+    commentstyle=\itshape\color{green!50!black},
+    keywordstyle=\bfseries\color{blue!80!black},
+    stringstyle=\color{red!70!black},
+    numbers=none,
+    xleftmargin=2em,
+    xrightmargin=2em,
+    framexleftmargin=0pt,
+    framexrightmargin=0pt,
+    aboveskip=\medskipamount,
+    belowskip=\medskipamount
+}
+
+% Datos del documento (rellenar los marcadores entre <...>)
+\newcommand{\titulo}{Router CNC inteligente de bajo coste con monitoreo y seguridad basada en IA}
+\newcommand{\autor}{Mariano Liñan}
+\newcommand{\grado}{Ingeniería Mecatrónica}
+\newcommand{\institucion}{Universidad Nacional de Cuyo}
+\newcommand{\facultad}{Facultad de Ingeniería}
+\newcommand{\director}{<Director/a>}
+\newcommand{\codirector}{<Co-director/a (opcional)>}
+\newcommand{\ciudad}{Mendoza}
+\newcommand{\pais}{Argentina}
+\newcommand{\anio}{2025}
+
+% Portada personalizada
+\newcommand{\portada}{%
+  \begin{titlepage}
+    \centering
+    {\large \institucion \\[0.5em]
+    \facultad \\[0.25em]
+    \departamento\par}
+    \vfill
+    {\LARGE \bfseries \titulo\par}
+    \vspace{1.5cm}
+    {\large \autor\par}
+    \vspace{0.5cm}
+    {\large Director/a: \director\par}
+    \ifx\codirector\empty\else\vspace{0.25cm}{\large Co-director/a: \codirector\par}\fi
+    \vfill
+    {\large \ciudad, \pais\\ \anio\par}
+  \end{titlepage}
+}
+
+% Entornos útiles
+\newcommand{\listadefiguras}{\tableofcontents\clearpage\listoffigures\clearpage\listoftables\clearpage}
+
+% Glosario y acrónimos de ejemplo (reemplazar/expandir)
+\newglossaryentry{cnc}{name=CNC, description={Control numérico por computadora}}
+\newglossaryentry{ia}{name=IA, description={Inteligencia Artificial}}
+\newglossaryentry{fft}{name=FFT, description={Transformada Rápida de Fourier}}
+
+% Palabras clave (rellenar)
+\newcommand{\keywords}{CNC; monitoreo; seguridad; IA; bajo coste}
+
+% Inicio del documento
+\begin{document}
+
+% Portada
+\portada
+
+% Página de derechos (opcional)
+% \thispagestyle{empty}\null\vfill\begin{center}\small \textcopyright~\anio~\autor. Todos los derechos reservados.\end{center}\clearpage
+
+% Agradecimientos (opcional)
+\chapter*{Agradecimientos}
+<Escribe aquí tus agradecimientos. Esta sección es opcional.>
+\addcontentsline{toc}{chapter}{Agradecimientos}
+
+% Resumen y Palabras clave
+\chapter*{Resumen}
+<Redacta aquí un resumen de 150--250 palabras del proyecto, destacando objetivo, metodología (monitoreo de vibraciones y modelo de IA para seguridad), resultados esperados e impacto.>
+\addcontentsline{toc}{chapter}{Resumen}
+
+\noindent\textbf{Palabras clave:} \keywords
+
+% Abstract en inglés (opcional)
+% \chapter*{Abstract}
+% <Add your English abstract here>
+% \addcontentsline{toc}{chapter}{Abstract}
+
+% Índices
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\printglossary[title=Glosario]
+\clearpage
+
+% Capítulo 1: Introducción
+\chapter{Introducción}
+\section{Contexto y motivación}
+<Explica el contexto de routers CNC de bajo coste, riesgos de seguridad, necesidad de monitoreo de vibraciones y oportunidades con IA.>
+\section{Planteamiento del problema}
+<Define claramente el problema: detección temprana de condiciones inseguras, desbalanceo, resonancias y colisiones mediante vibraciones.>
+\section{Objetivos}
+\subsection{Objetivo general}
+<Diseñar y validar un router CNC de bajo coste con monitoreo de vibraciones y seguridad basada en IA.>
+\subsection{Objetivos específicos}
+\begin{enumerate}[label=OE\arabic*.]
+  \item <Diseñar la arquitectura mecánica, electrónica y de control.>
+  \item <Integrar sensores de vibración y adquisición de datos.>
+  \item <Desarrollar pipeline de procesamiento de señales (FFT, features, etc.).>
+  \item <Entrenar y validar modelos de IA para clasificación de estados de riesgo.>
+  \item <Implementar enclavamientos/acciones de seguridad automáticas.>
+  \item <Evaluar costo, desempeño y seguridad comparado con alternativas.>
+\end{enumerate}
+\section{Alcance y limitaciones}
+<Delimita materiales, dimensiones, presupuesto, tipos de fallas consideradas, etc.>
+\section{Estructura del documento}
+<Breve guía de capítulos.>
+
+% Capítulo 2: Estado del Arte
+\chapter{Estado del arte}
+\section{Routers CNC de bajo coste}
+<Revisión de diseños DIY, comerciales de entrada y plataformas abiertas.>
+\section{Monitoreo de condición basado en vibraciones}
+<Sensores, técnicas de análisis (RMS, espectro, bandas), referencias clave.>
+\section{Seguridad industrial y enclavamientos}
+<Normativas relevantes, prácticas de seguridad aplicables a CNC.>
+\section{IA para detección de anomalías}
+<Métodos supervisados y no supervisados; datasets y retos.>
+\section{Síntesis}
+<Brecha identificada y justificación del trabajo.>
+
+% Capítulo 3: Metodología y diseño del sistema
+\chapter{Metodología y diseño del sistema}
+\section{Arquitectura general}
+<Diagrama de bloques: mecánica, electrónica, control, sensado, IA, HMI.>
+\section{Mecánica y cinemática}
+<Estructura, rigidez, materiales, ejes y husillos.>
+\section{Electrónica y control}
+<Drivers, controladores, firmware (p. ej., GRBL/Marlin), comunicación.>
+\section{Sensores y adquisición}
+<Acelerómetros, muestreo, sincronización, almacenamiento.>
+\section{Procesamiento de señales}
+<Filtros, ventanas, FFT, extracción de características (pico, kurtosis, bandas).>
+\section{Modelos de IA y lógica de seguridad}
+<Selección de modelo, entrenamiento, validación cruzada, umbrales y acciones.>
+\section{Interfaz de usuario y registro}
+<Dashboard, visualización de espectros, logs y alertas.>
+
+% Capítulo 4: Implementación
+\chapter{Implementación}
+\section{Construcción del prototipo}
+<Detalles de fabricación, ensamblaje y costos.>
+\section{Integración de hardware y software}
+<Conexiones, firmware, middleware y aplicación.>
+\section{Despliegue del pipeline de IA}
+<Entrenamiento, exportación, ejecución en dispositivo (p. ej., MCU/RPi).>
+
+% ============================================================================
+% SECCIÓN: Sistema de control de motores con filtrado de señales step/dir
+% Para insertar en Capítulo 3 o 4 del documento principal
+% ============================================================================
+
+\section{Sistema de control de motores con filtrado de señales step/dir}
+\label{sec:step-dir-filtering}
+
+El control preciso de motores en aplicaciones de manufactura digital requiere inmunidad a interferencias electromagnéticas (EMI) que pueden comprometer la integridad de las señales de comando. Esta sección describe el diseño, la implementación y la validación \textit{observacional} de un sistema de filtrado basado en hardware para señales step/dir en el controlador ODrive v3.5, utilizado para el accionamiento de los ejes del router CNC.
+
+A diferencia de ensayos completamente instrumentados (con reglas lineales, celdas de medición o encoders externos dedicados), las pruebas realizadas en este trabajo se basaron principalmente en:
+\begin{enumerate}
+    \item La observación de capturas de osciloscopio sobre la línea de STEP.
+    \item La observación directa del comportamiento del eje, en particular la aparición de \textbf{movimiento espontáneo} del motor aun cuando el sistema CNC no estaba enviando pasos.
+\end{enumerate}
+Por este motivo, en esta versión del documento se eliminaron las tasas de error calculadas sobre ``1{,}000{,}000 de pasos'' u otros valores estadísticos que no corresponden con el método real de medición.
+
+% ----------------------------------------------------------------------------
+\subsection{Contexto y problemática}
+
+% ............................................................
+\subsubsection{Protocolo step/dir en sistemas CNC}
+
+El protocolo step/dir es el estándar \textit{de facto} para el control de motores paso a paso y servomotores en aplicaciones CNC de bajo a medio rango. Este protocolo utiliza dos señales digitales:
+
+\begin{itemize}
+    \item \textbf{STEP}: Cada flanco ascendente (o descendente, según configuración) representa un incremento de posición. La frecuencia de la señal determina la velocidad del motor.
+    \item \textbf{DIR}: Nivel lógico que indica la dirección del movimiento (HIGH = avance, LOW = retroceso, o viceversa).
+\end{itemize}
+
+El sistema de control CNC (Mach3, LinuxCNC, GRBL, FluidNC, etc.) genera estas señales típicamente a frecuencias entre \SI{1}{\kilo\hertz} y \SI{100}{\kilo\hertz}, dependiendo de la velocidad de avance deseada y de la resolución del sistema (pasos por milímetro).
+
+% ............................................................
+\subsubsection{Vulnerabilidad al ruido electromagnético}
+
+En el entorno de pruebas (taller con variadores de frecuencia, fuentes conmutadas y cableados de varios metros), las señales step/dir mostraron ser sensibles a EMI. En las capturas de osciloscopio se observaron pulsos de corta duración superpuestos sobre la línea de STEP. Estos pulsos no provenían del generador de trayectorias, pero eran lo suficientemente altos y lo suficientemente anchos como para que la entrada digital del STM32 los interpretara como pasos válidos.
+
+Las fuentes de interferencia identificadas fueron coherentes con las descritas en la bibliografía:
+
+\begin{enumerate}
+    \item \textbf{Ruido de modo común}: generado por variadores de frecuencia (VFD) operando a frecuencias de conmutación de \SI{4}{\kilo\hertz} a \SI{16}{\kilo\hertz}, que inducen tensiones en cables paralelos mediante acoplamiento capacitivo.
+    \item \textbf{Ruido de alta frecuencia}: proveniente de fuentes switching (SMPS) con frecuencias de \SI{50}{\kilo\hertz} a \SI{2}{\mega\hertz}.
+    \item \textbf{Transitorios}: conmutación de cargas inductivas (relés, contactores, electroválvulas).
+    \item \textbf{Diafonía (crosstalk)}: entre cables de señal y cables de potencia cuando comparten ducto.
+\end{enumerate}
+
+En varias oportunidades, la aparición de esos pulsos en el osciloscopio coincidió temporalmente con pequeños desplazamientos del motor.
+
+% ............................................................
+\subsubsection{Impacto en precisión posicional}
+
+En el sistema original, basado en interrupciones externas (EXTI) del microcontrolador STM32F405RG, cualquier transición que cruzara el umbral lógico era contada como un paso válido. El efecto práctico observado fue:
+
+\begin{itemize}
+    \item \textbf{Movimiento espontáneo}: el eje se movía solo aun cuando el controlador CNC no estaba emitiendo pasos.
+    \item \textbf{Mayor sensibilidad al entorno}: el fenómeno era más evidente cuando había equipos ruidosos encendidos cerca de la máquina.
+    \item \textbf{Aumento de la carga de interrupciones}: la llegada de pulsos no deseados incrementaba la tasa de interrupciones y podía colaborar con la aparición del error \texttt{CONTROL\_DEADLINE\_MISSED}.
+\end{itemize}
+
+Es importante remarcar que el problema se detectó primero como \textbf{comportamiento anómalo observable} y no como \textbf{desviación cuantificada en milímetros}. Por lo tanto, no se presenta aquí una ``tasa de error'' porcentual porque no fue medida de forma estadística.
+
+% ............................................................
+\subsubsection{Análisis cualitativo del problema}
+
+El experimento que sí se realizó puede describirse del siguiente modo:
+
+\begin{itemize}
+    \item Se dejó el eje habilitado, con la electrónica alimentada y la línea de STEP conectada a la placa.
+    \item No se generaron pasos desde el software CNC (condición de reposo).
+    \item Se monitoreó la línea de STEP con el osciloscopio.
+    \item Se observaron pulsos breves de origen externo.
+    \item Cada vez que esos pulsos aparecían, se observaba un pequeño avance del motor.
+\end{itemize}
+
+Esta correlación permitió concluir que los pulsos observados eran efectivamente interpretados por el firmware como pasos válidos, justificando la necesidad de un filtrado más agresivo en hardware.
+
+% ----------------------------------------------------------------------------
+\subsection{Análisis de alternativas de solución}
+
+Antes de la implementación final, se evaluaron tres alternativas para resolver el problema de inmunidad al ruido:
+
+% ............................................................
+\subsubsection{Alternativa 1: Filtrado por software en EXTI}
+
+Consistía en modificar el manejador de interrupción EXTI para medir tiempos entre flancos usando el timer de microsegundos del sistema. Esta solución se descartó porque:
+
+\begin{itemize}
+    \item La latencia de la función de tiempo no es constante ($\sim$\SI{5}{\micro\second}).
+    \item Requiere suscripción a ambos flancos, duplicando la cantidad de interrupciones.
+    \item Introduce condiciones de carrera sobre variables compartidas.
+    \item No elimina el problema de fondo: las interrupciones siguen llegando.
+\end{itemize}
+
+% ............................................................
+\subsubsection{Alternativa 2: Filtro RC analógico externo}
+
+Agregar un circuito RC pasivo en la entrada step. Se descartó porque:
+
+\begin{itemize}
+    \item Requiere modificación física del hardware ODrive (no aplicable a unidades ya desplegadas).
+    \item El valor de la constante de tiempo es fijo y puede afectar la forma de los flancos a altas frecuencias.
+    \item Cada instalación podría requerir ajuste manual.
+\end{itemize}
+
+% ............................................................
+\subsubsection{Alternativa 3: TIM5 Input Capture con filtro digital (seleccionada)}
+
+Se eligió utilizar el periférico Timer 5 del STM32F405 con su filtro digital integrado, porque:
+
+\begin{itemize}
+    \item El filtrado se hace en hardware sin overhead de CPU.
+    \item Se puede configurar desde firmware (sin modificar la placa).
+    \item Es compatible con los GPIOs que ya usa ODrive para STEP.
+    \item Permite ajustar el nivel de filtrado según el entorno.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Arquitectura del sistema de filtrado TIM5}
+
+% ............................................................
+\subsubsection{Periférico TIM5 del STM32F405RG}
+
+El STM32F405RG incorpora el temporizador TIM5, un timer de propósito general de 32 bits con las siguientes capacidades relevantes para esta aplicación:
+
+\begin{itemize}
+    \item Contador de 32 bits.
+    \item Clock base de \SI{84}{\mega\hertz} (APB1 timer clock en ODrive v3.5).
+    \item 4 canales independientes de captura/compare.
+    \item Filtro digital configurable por canal (16 niveles).
+    \item Posibilidad de detección por flanco ascendente, descendente o ambos.
+\end{itemize}
+
+% ............................................................
+\subsubsection{Mapeo GPIO-TIM5 en ODrive v3.5}
+
+La placa ODrive v3.5 expone los siguientes pines conectados a canales de TIM5:
+
+\begin{table}[h]
+\centering
+\caption{Mapeo de GPIOs a canales TIM5}
+\label{tab:gpio-tim5-mapping}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Canal TIM5} & \textbf{Pin STM32} & \textbf{GPIO ODrive} & \textbf{Uso predeterminado} & \textbf{Accesible} \\
+\midrule
+CH1 & PA0 & GPIO1 & Step Axis 1 & Sí \\
+CH2 & PA1 & GPIO2 & No expuesto & No \\
+CH3 & PA2 & GPIO3 & Step Axis 0 & Sí \\
+CH4 & PA3 & GPIO4 & PWM input & Sí \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Esta compatibilidad con los pines de step permite la implementación sin reconfiguración del hardware.
+
+% ............................................................
+\subsubsection{Configuración del filtro digital ICFilter}
+
+El periférico TIM5 del STM32F405RG implementa un filtro digital en las entradas de captura (ICx) configurado por el campo \texttt{IC1F} (análogos para IC2/3/4) descrito en el Reference Manual RM0090. Para el caso usado en este trabajo:
+
+\begin{itemize}
+    \item \textbf{ClockDivision (CKD)} = DIV2
+    \item \textbf{ICFilter} = 15 (\texttt{0b1111}), valor máximo
+\end{itemize}
+
+Según el RM0090, para \texttt{ICFilter} = 15 se aplica:
+
+\begin{itemize}
+    \item Frecuencia de muestreo del filtro: $f_\text{sampling} = f_\text{DTS} / 32$
+    \item Número de muestras requeridas: $N_\text{samples} = 8$
+\end{itemize}
+
+donde
+\[
+f_\text{DTS} = \frac{f_\text{TIMER}}{\text{CKD}} = \frac{84~\text{MHz}}{2} = 42~\text{MHz}
+\]
+
+Por lo tanto:
+
+\[
+f_\text{sampling} = \frac{42~\text{MHz}}{32} = 1.3125~\text{MHz}
+\]
+\[
+T_\text{sampling} = \frac{1}{1.3125~\text{MHz}} \approx 762~\text{ns}
+\]
+\[
+t_\text{min\_pulse} = N_\text{samples} \times T_\text{sampling}
+= 8 \times 762~\text{ns} \approx 6.1~\mu\text{s}
+\]
+
+Es decir, el filtro sólo dejará pasar pulsos cuya duración efectiva sea de $\sim 6.1~\mu\text{s}$ o mayor. Esto tiene dos consecuencias útiles:
+
+\begin{enumerate}
+    \item \textbf{Rechazo de ruido}: la mayoría de los pulsos espurios observados en las capturas de osciloscopio eran más estrechos que este valor, por lo que quedan descartados.
+    \item \textbf{Compatibilidad con CNC}: el límite práctico de frecuencia de STEP queda alrededor de
+    \[
+    f_\text{step,max} \approx \frac{1}{2 \times t_\text{min\_pulse}} \approx \frac{1}{2 \times 6.1~\mu\text{s}} \approx 82~\text{kHz}
+    \]
+    lo cual es suficiente para las velocidades de avance que maneja el equipo.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Configuración final del sistema TIM5 Input Capture (corregida)}
+\label{tab:tim5-config-corrected}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} & \textbf{Justificación} \\
+\midrule
+Clock Division (CKD) & DIV2 & Baja $f_\text{DTS}$ a 42 MHz \\
+ICFilter & 15 (0b1111) & Máxima inmunidad, 8 muestras \\
+$f_\text{sampling}$ & 1.3125 MHz & $42~\text{MHz} / 32$ \\
+$t_\text{min\_pulse}$ & $\approx 6.1~\mu$s & $8 \times 762$ ns \\
+Frecuencia STEP admisible & $\approx 82$ kHz & $1/(2 \times 6.1~\mu$s) \\
+Prioridad NVIC & 6 & No interrumpir el lazo FOC \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% ............................................................
+\subsubsection{Coexistencia con entrada PWM para control remoto}
+
+Un requisito fue mantener la funcionalidad de entrada PWM (mapeo de señales RC) al mismo tiempo que se filtraban los pasos. Para eso se implementó un \textit{routing} en la ISR: si el canal está marcado como ``solo step'' se sigue el camino rápido; si también tiene PWM, se procesa como PWM pero detectando flancos ascendentes para step.
+
+% ----------------------------------------------------------------------------
+\subsection{Implementación en firmware ODrive}
+
+La implementación requirió modificaciones en tres componentes principales del firmware ODrive 0.5.6: configuración del periférico TIM5, lógica de captura en \texttt{PwmInput}, y gestión de activación en \texttt{Axis}.
+
+% ............................................................
+\subsubsection{Modificación 1: Configuración de TIM5 (\texttt{tim.c})}
+
+En el archivo \texttt{Firmware/Board/v3/Src/tim.c}, se realizaron dos cambios críticos en la función \texttt{MX\_TIM5\_Init()}:
+
+\begin{lstlisting}[language=C]
+// Cambio 1: Clock Division
+htim5.Init.ClockDivision = TIM_CLOCKDIVISION_DIV2;  // Antes: DIV1
+
+// Cambio 2: Prioridad NVIC (en HAL_TIM_IC_MspInit)
+HAL_NVIC_SetPriority(TIM5_IRQn, 6, 0);  // Antes: (TIM5_IRQn, 1, 0)
+\end{lstlisting}
+
+El cambio de prioridad NVIC es el que evita que TIM5 interrumpa al bucle de control de campo orientado (FOC), que era uno de los síntomas observados (\texttt{CONTROL_DEADLINE_MISSED}).
+
+% ............................................................
+\subsubsection{Modificación 2: Inicialización de canales (\texttt{pwm\_input.cpp})}
+
+Se extendió \texttt{PwmInput::init()} para detectar si un canal se va a usar para step filtrado y, en ese caso, habilitarlo aun cuando no tenga un PWM mapeado. También se cachea la configuración para usarla en la ISR y reducir la latencia.
+
+% ............................................................
+\subsubsection{Modificación 3: ISR con fast path (\texttt{pwm\_input.cpp})}
+
+La rutina \texttt{PwmInput::on\_capture()} implementa dos caminos:
+\begin{itemize}
+    \item \textbf{Fast path}: cuando el canal es sólo step, se llama directamente al callback del eje.
+    \item \textbf{General path}: cuando el canal también tiene PWM, se lee el estado del pin, se detecta flanco y se procesa el PWM.
+\end{itemize}
+
+Esto hace que el sistema sea usable tanto para step filtrado como para las funciones de entrada PWM que ya traía ODrive.
+
+% ............................................................
+\subsubsection{Modificación 4: Activación dinámica (\texttt{axis.cpp})}
+
+La función \texttt{Axis::set\_step\_dir\_active()} decide en tiempo de ejecución si usar EXTI o TIM5 según:
+\begin{enumerate}
+    \item El GPIO configurado (sólo 1 y 3 soportan TIM5 en esta placa).
+    \item El parámetro \texttt{step\_dir\_use\_timer\_filter}.
+\end{enumerate}
+Si no hay compatibilidad, se vuelve a EXTI sin romper el firmware.
+
+% ----------------------------------------------------------------------------
+\subsection{Análisis de rendimiento}
+
+Las mediciones de tiempo de ISR sí se hicieron con osciloscopio sobre un pin de \textit{debug}, por lo que aquí se mantienen los órdenes de magnitud:
+
+\begin{itemize}
+    \item Camino rápido (step-only): del orden de centenas de nanosegundos.
+    \item Camino general (PWM + step): del orden de microsegundos.
+\end{itemize}
+
+Lo relevante es que, al bajar la prioridad del TIM5, esas interrupciones ya no desplazan al lazo de control FOC y por lo tanto desaparece el síntoma de \texttt{CONTROL\_DEADLINE\_MISSED} que se veía antes.
+
+% ----------------------------------------------------------------------------
+\subsection{Validación experimental}
+\label{subsec:validacion-experimental}
+
+\subsubsection{Protocolo realmente utilizado}
+
+El protocolo que se siguió fue el siguiente:
+
+\begin{enumerate}
+    \item Configurar ODrive con entrada step/dir usando EXTI (configuración original).
+    \item Dejar el controlador CNC en reposo (sin emitir pasos).
+    \item Observar con el osciloscopio la línea de STEP.
+    \item Observar el motor/eje físicamente.
+    \item Provocar o aprovechar un entorno con EMI (equipos cercanos encendidos).
+    \item Registrar que aparecen pulsos estrechos y que el motor se mueve solo.
+    \item Activar el filtrado por timer: \texttt{axisX.config.step\_dir\_use\_timer\_filter = True} con GPIO1 o GPIO3.
+    \item Reiniciar y repetir exactamente el mismo escenario.
+\end{enumerate}
+
+\subsubsection{Resultados observados}
+
+\begin{table}[h]
+\centering
+\caption{Comportamiento observado antes y después del filtrado}
+\label{tab:observed-behavior}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Condición} & \textbf{Antes (EXTI)} & \textbf{Después (TIM5)} \\
+\midrule
+CNC en reposo & Se ve movimiento espontáneo & Sin movimiento espontáneo \\
+Pulsos estrechos en STEP & Sí, se ven en el scope & Sí, pero no generan pasos \\
+Error \texttt{CONTROL\_DEADLINE\_MISSED} & Posible en ruido alto & No observado en estas pruebas \\
+Configuración HW & Sin cambios & Sin cambios \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Este resultado es suficiente para afirmar que el filtrado en hardware bloquea el tipo de pulsos que estaban causando los movimientos no deseados.
+
+\subsubsection{Nota sobre cuantificación}
+
+Para volver a introducir porcentajes de error, histograms o desviaciones estándar sería necesario instrumentar la máquina con:
+\begin{itemize}
+    \item Una trayectoria conocida y repetible.
+    \item Un contador externo de pulsos o un encoder independiente.
+    \item Varias repeticiones para obtener estadística.
+\end{itemize}
+Como ese equipamiento no se utilizó en esta etapa, la versión actual del texto no incluye los valores numéricos que figuraban en el borrador anterior.
+
+% ----------------------------------------------------------------------------
+\subsection{Configuración y uso}
+
+El sistema se habilita desde Python u otra herramienta de configuración de ODrive:
+
+\begin{lstlisting}[language=Python]
+import odrive
+
+odrv = odrive.find_any()
+
+# Habilitar filtro en Axis 0 (requiere GPIO1 o GPIO3)
+odrv.axis0.config.step_dir_use_timer_filter = True
+
+odrv.save_configuration()
+odrv.reboot()
+\end{lstlisting}
+
+Luego se puede verificar que el eje no registra errores y que el GPIO es uno de los soportados.
+
+% ----------------------------------------------------------------------------
+\subsection{Discusión}
+
+\begin{itemize}
+    \item El cambio verdaderamente determinante fue bajar la prioridad NVIC del TIM5 para que no interrumpa al lazo FOC.
+    \item El filtrado digital del timer elimina los pulsos estrechos que se vieron en el osciloscopio.
+    \item La evidencia disponible es de tipo causa–efecto: mismo entorno ruidoso, mismo cableado, mismo ODrive, pero con filtrado ya no hay movimiento espontáneo.
+    \item La solución es compatible con instalaciones ya hechas porque no requiere modificar la placa.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Conclusiones del subsistema}
+
+\begin{enumerate}
+    \item Se identificó un fenómeno de pasos fantasma causado por EMI, detectado empíricamente como movimiento espontáneo del eje.
+    \item Se constató en el osciloscopio la presencia de pulsos de corta duración sobre la línea de STEP coincidentes con dicho movimiento.
+    \item Se implementó un filtrado por hardware usando el timer TIM5 del STM32F405RG, aprovechando pines ya expuestos por la placa ODrive v3.5.
+    \item Se ajustó la prioridad de la interrupción del TIM5 para no afectar el cumplimiento de los plazos del lazo de control FOC.
+    \item Al repetir el escenario de ruido con el filtrado activo, el eje dejó de moverse solo, lo que valida la efectividad de la solución en las condiciones de prueba usadas.
+    \item La solución mantiene compatibilidad hacia atrás: si el GPIO no soporta TIM5, el sistema vuelve a EXTI.
+\end{enumerate}
+
+% ============================================================================
+% FIN DE SECCIÓN - Sistema de Filtrado de Señales Step/Dir
+% ============================================================================
+
+% ============================================================================
+% SECCIÓN: Mecanismo de propagación de errores entre ejes (Cross-Axis Error)
+% ============================================================================
+
+\section{Mecanismo de propagación de errores entre ejes (cross-axis error)}
+\label{sec:cross-axis-error}
+
+En un router CNC de dos ejes (X–Y) con spindle activo, un fallo en \textbf{solo uno} de los ejes mientras el otro sigue operando puede producir una situación peligrosamente asimétrica: la herramienta deja de seguir la trayectoria programada, corta en una dirección no prevista, arruina la pieza y puede incluso generar proyección de material. Para evitarlo, se implementó un mecanismo de \textbf{propagación de errores entre ejes} (cross-axis error propagation) dentro del firmware del ODrive.
+
+% ----------------------------------------------------------------------------
+\subsection{Motivación y escenario típico}
+
+Considérese la siguiente situación de operación:
+
+\begin{quote}
+\textbf{Estado inicial:} Router ejecutando trayectoria rectangular\\
+\quad Eje X: moviéndose → posición 50 mm\\
+\quad Eje Y: moviéndose → posición 30 mm\\
+\quad Spindle: cortando material\\[0.5em]
+
+\textbf{Fallo en Eje X (t = 2.5 s):}\\
+\quad Eje X: ERROR → detenido en 50 mm\\
+\quad Eje Y: continúa moviéndose → 60 mm, 90 mm, 120 mm...\\
+\quad Spindle: continúa cortando\\[0.5em]
+
+\textbf{Resultado:}\\
+\quad La herramienta ya no sigue la trayectoria\\
+\quad Corte lineal no deseado sobre la pieza\\
+\quad Posible daño de herramienta y riesgo al operador
+\end{quote}
+
+Este tipo de fallo parcial es típico cuando un eje presenta un error de motor, de encoder o de control, por ejemplo:
+\begin{itemize}
+    \item \texttt{MOTOR\_ERROR\_CONTROL\_DEADLINE\_MISSED}
+    \item \texttt{ENCODER\_ERROR\_CPR\_POLEPAIRS\_MISMATCH}
+    \item \texttt{CONTROLLER\_ERROR\_OVERSPEED}
+    \item \texttt{MOTOR\_ERROR\_CURRENT\_LIMIT\_VIOLATION}
+    \item o errores específicos de hardware (DRV, sensores, etc.)
+\end{itemize}
+
+En el comportamiento original del firmware, el eje que falla se detiene, \textbf{pero los demás ejes pueden seguir operando}, lo que en CNC no es aceptable.
+
+% ----------------------------------------------------------------------------
+\subsection{Comportamiento original vs comportamiento seguro}
+
+\subsubsection{Sistema sin propagación de errores (original)}
+
+\begin{lstlisting}[language=C]
+if (axis0.error != 0) {
+    axis0.motor.disarm();
+    axis0.requested_state = IDLE;
+    // axis1 continúa operando ⚠
+}
+\end{lstlisting}
+
+Aquí el fallo queda confinado al eje que lo produjo.
+
+\subsubsection{Sistema con propagación de errores (propuesto)}
+
+\begin{lstlisting}[language=C]
+if (axis0.error != 0) {
+    axis0.motor.disarm();
+    axis0.requested_state = IDLE;
+
+    // Propagar error a TODOS los ejes
+    axis1.error |= ERROR_CROSS_AXIS_SAFETY;
+    axis1.motor.disarm();
+    axis1.requested_state = IDLE;
+}
+\end{lstlisting}
+
+De este modo se fuerza una \textbf{detención coherente de toda la máquina} ante el primer error de cualquier eje.
+
+% ----------------------------------------------------------------------------
+\subsection{Extensión de configuración del board}
+
+Para no romper compatibilidad con aplicaciones que sí permiten operación parcial (p.ej. robótica o pruebas de un solo eje), la funcionalidad se agregó como un parámetro global opcional en la configuración del ODrive:
+
+\begin{lstlisting}[language=C++]
+// Firmware/MotorControl/odrive_main.h
+
+struct BoardConfig_t {
+    // ...
+    // Safety feature: if enabled, when one axis encounters an error,
+    // all axes will be put into error state.
+    bool enable_cross_axis_error_propagation = false;
+    // ...
+};
+\end{lstlisting}
+
+Características:
+\begin{itemize}
+    \item Tipo: \texttt{bool}
+    \item Valor por defecto: \texttt{false} (deshabilitado)
+    \item Alcance: global, aplica a todos los ejes del mismo ODrive
+    \item Persistente: se guarda con \texttt{odrv.save\_configuration()}
+\end{itemize}
+
+En la interfaz YAML del ODrive se expone como:
+
+\begin{lstlisting}[language=yaml]
+enable_cross_axis_error_propagation:
+  type: bool
+  c_name: enable_cross_axis_error_propagation
+\end{lstlisting}
+
+% ----------------------------------------------------------------------------
+\subsection{Nuevo código de error: \texttt{CROSS\_AXIS\_SAFETY}}
+
+Para distinguir entre:
+\begin{enumerate}
+    \item el eje que falló realmente, y
+    \item los ejes que se detuvieron solo por seguridad,
+\end{enumerate}
+se agregó un nuevo código de error al eje:
+
+\begin{lstlisting}[language=yaml]
+CROSS_AXIS_SAFETY:
+  brief: Cross-axis safety error propagation triggered
+  doc: |
+    This error is set when cross-axis error propagation is enabled and
+    another axis on the same ODrive encountered an error. This safety
+    feature ensures that all axes stop when any axis fails.
+\end{lstlisting}
+
+El bit elegido fue, por ejemplo, \texttt{0x00100000} (bit 20), de modo que en Python puede diagnosticarse así:
+
+\begin{lstlisting}[language=Python]
+if odrv.axis0.error & 0x00100000:
+    print("Axis 0 detenido por seguridad cruzada (revisar otro eje)")
+\end{lstlisting}
+
+Esto permite hacer un \textit{post-mortem} claro: el eje que tuvo el error original guarda su error original; los demás muestran únicamente \texttt{CROSS\_AXIS\_SAFETY}.
+
+% ----------------------------------------------------------------------------
+\subsection{Lógica de verificación y propagación}
+\label{subsec:cross-axis-logic}
+
+La lógica se ejecuta dentro del bucle de control principal, inmediatamente después de que cada eje hace sus checks individuales:
+
+\begin{lstlisting}[language=C++]
+void ODrive::check_cross_axis_errors() {
+    if (!config_.enable_cross_axis_error_propagation) {
+        return;  // Deshabilitado
+    }
+
+    // 1. ¿Algún eje o subcomponente tuvo error?
+    bool any_axis_has_error = false;
+    for (const auto& axis : axes) {
+        if (axis.error_ != Axis::ERROR_NONE ||
+            axis.motor_.error_ != Motor::ERROR_NONE ||
+            axis.controller_.error_ != Controller::ERROR_NONE ||
+            axis.sensorless_estimator_.error_ != SensorlessEstimator::ERROR_NONE ||
+            axis.encoder_.error_ != Encoder::ERROR_NONE) {
+            any_axis_has_error = true;
+            break;
+        }
+    }
+
+    // 2. Si hay un error, propagar a todos
+    if (any_axis_has_error) {
+        for (auto& axis : axes) {
+            if (!(axis.error_ & Axis::ERROR_CROSS_AXIS_SAFETY)) {
+                axis.error_ |= Axis::ERROR_CROSS_AXIS_SAFETY;
+            }
+        }
+    }
+}
+\end{lstlisting}
+
+Aspectos importantes del diseño:
+\begin{itemize}
+    \item \textbf{Chequeo completo}: se revisan errores del eje, del motor, del controlador, del encoder y del estimador sensorless.
+    \item \textbf{Sin loops}: se usa \texttt{|=} para solo agregar el bit si no estaba.
+    \item \textbf{Se preserva el error original}: el eje que realmente falló sigue teniendo su código de error original.
+\end{itemize}
+
+Esta función se llama dentro del control loop:
+
+\begin{lstlisting}[language=C++]
+void ODrive::control_loop_cb(uint32_t timestamp) {
+    // ... control de cada eje ...
+
+    // Propagación de errores entre ejes (CNC safety)
+    check_cross_axis_errors();
+
+    // ... resto del loop ...
+}
+\end{lstlisting}
+
+La latencia añadida es del orden de 1--2~\si{\micro\second}, despreciable frente al período del loop (125~\si{\micro\second}).
+
+% ----------------------------------------------------------------------------
+\subsection{Configuración y uso en CNC}
+
+Para habilitarlo desde Python:
+
+\begin{lstlisting}[language=Python]
+import odrive
+
+odrv = odrive.find_any()
+
+# Recomendado para CNC:
+odrv.config.enable_cross_axis_error_propagation = True
+
+odrv.save_configuration()
+odrv.reboot()
+\end{lstlisting}
+
+Con esto activado, \textbf{cualquier} error en cualquier eje provoca que todos los ejes del mismo ODrive pasen a estado de error y desarmen su motor.
+
+% ----------------------------------------------------------------------------
+\subsection{Casos de uso representativos}
+
+\subsubsection{Caso 1: Error en Axis 0, Axis 1 operando}
+\begin{enumerate}
+    \item \texttt{axis0} detecta \texttt{CONTROL\_DEADLINE\_MISSED}.
+    \item En la siguiente iteración del control loop, \texttt{check\_cross\_axis\_errors()} ve ese error.
+    \item Se marca \texttt{axis1.error |= CROSS\_AXIS\_SAFETY}.
+    \item Ambos motores se desarman.
+\end{enumerate}
+Diagnóstico posterior:
+\begin{itemize}
+    \item \texttt{axis0.error}: contiene el error original.
+    \item \texttt{axis1.error}: contiene sólo \texttt{CROSS\_AXIS\_SAFETY}.
+\end{itemize}
+
+\subsubsection{Caso 2: Error de encoder en Axis 1}
+Si el encoder de \texttt{axis1} pierde señal y pasa a error, el sistema lo detecta y detiene también \texttt{axis0}, evitando que el router siga avanzando en X mientras Y está detenido.
+
+% ----------------------------------------------------------------------------
+\subsection{Consideraciones de diseño}
+
+El parámetro se deja en \texttt{false} por defecto porque:
+\begin{itemize}
+    \item Hay aplicaciones donde la operación parcial es válida (homing secuencial, pruebas de laboratorio, educación).
+    \item Evita cambios de comportamiento inesperados al actualizar firmware.
+    \item En CNC, en cambio, \textbf{sí debe habilitarse} siempre.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+\subsection{Conclusiones}
+
+El mecanismo de propagación de errores entre ejes añade una capa de seguridad específica para CNC sobre el ODrive:
+
+\begin{enumerate}
+    \item Evita que un solo eje detenido deje a los demás siguiendo la trayectoria.
+    \item Mantiene información del error original para diagnóstico.
+    \item No requiere hardware adicional.
+    \item Tiene overhead despreciable.
+\end{enumerate}
+
+En conjunto con el filtrado de señales step/dir (Sección~\ref{sec:step-dir-filtering}), este mecanismo permite que el router CNC opere en entornos ruidosos y, al mismo tiempo, responda de forma segura ante fallos parciales de un eje.
+
+
+% ============================================================================
+% FIN DE SECCIÓN - Propagacion del error entre ejes
+% ============================================================================
+
+% Capítulo 5: Experimentos y resultados
+\chapter{Experimentos y resultados}
+\section{Diseño experimental}
+<Casos de prueba: vacío, corte normal, desbalanceo, colisión simulada, etc.>
+\section{Métricas y procedimientos}
+<Exactitud, sensibilidad, tiempo de respuesta, falsas alarmas, costo.>
+\section{Resultados}
+<Tablas y figuras de desempeño, espectros, matrices de confusión.>
+\section{Discusión}
+<Interpretación de resultados, limitaciones y comparación con estado del arte.>
+
+% Capítulo 6: Conclusiones y trabajo futuro
+\chapter{Conclusiones y trabajo futuro}
+\section{Conclusiones}
+<Responder a objetivos y aportes.>
+\section{Trabajo futuro}
+<Mejoras propuestas, escalabilidad, certificaciones y transferencia.>
+
+% Apéndices
+\appendix
+\chapter{Planos y esquemas}
+<Inserta planos mecánicos, esquemas eléctricos y listas de materiales.>
+\chapter{Datasets y preprocesamiento}
+<Descripción de datasets, etiquetado y scripts.>
+\chapter{Código fuente principal}
+<Fragmentos relevantes y repositorio.>
+
+% Referencias
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{Referencias}
+\bibliography{sample}
+
+\end{document}
